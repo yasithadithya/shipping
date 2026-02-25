@@ -1,0 +1,27 @@
+.segmented {
+    display: flex;
+    background: var(--fill);
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 20px;
+}
+
+.btn {
+    flex: 1;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--label);
+    transition: background .2s, box-shadow .2s;
+}
+
+.active {
+    background: var(--card);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+}
