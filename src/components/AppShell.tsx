@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import s from './AppShell.module.css';
 
@@ -71,7 +70,7 @@ const titles = {
 };
 
 export default function AppShell({ children }) {
-    const pathname = usePathname();
+    const { pathname } = useLocation();
     const { user, logout } = useAuth();
 
     return (
@@ -87,7 +86,7 @@ export default function AppShell({ children }) {
                     {tabs.map((tab) => (
                         <Link
                             key={tab.href}
-                            href={tab.href}
+                            to={tab.href}
                             className={`${s.sidebarTab} ${pathname === tab.href ? s.sidebarTabActive : ''}`}
                         >
                             {tab.icon}
@@ -131,7 +130,7 @@ export default function AppShell({ children }) {
                 {tabs.map((tab) => (
                     <Link
                         key={tab.href}
-                        href={tab.href}
+                        to={tab.href}
                         className={`${s.tab} ${pathname === tab.href ? s.tabActive : ''}`}
                     >
                         {tab.icon}

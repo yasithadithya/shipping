@@ -3,7 +3,14 @@
 import { useState } from 'react';
 import s from './Toggle.module.css';
 
-export default function Toggle({ label, checked = false, onChange, small = false }) {
+interface ToggleProps {
+  label: React.ReactNode;
+  checked?: boolean;
+  onChange?: (val: boolean) => void;
+  small?: boolean;
+}
+
+export default function Toggle({ label, checked = false, onChange, small = false }: ToggleProps) {
   const [on, setOn] = useState(checked);
 
   const handleChange = () => {
