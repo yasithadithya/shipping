@@ -1,5 +1,3 @@
-'use client';
-
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import s from './AppShell.module.css';
@@ -61,7 +59,7 @@ const tabs = [
     },
 ];
 
-const titles = {
+const titles: Record<string, string> = {
     '/': 'Dashboard',
     '/requests': 'New Request',
     '/surveys': 'Survey Entry',
@@ -69,17 +67,23 @@ const titles = {
     '/users': 'User Management',
 };
 
-export default function AppShell({ children }) {
+export default function AppShell({ children }: { children: React.ReactNode }) {
     const { pathname } = useLocation();
     const { user, logout } = useAuth();
+
+    const displayName = user?.username || 'User';
+    const displayRole = typeof user?.role === 'object' && user.role
+        ? user.role.roleName
+        : (user?.role as unknown as string) || 'User';
+    const displayInitials = user?.initials || 'U';
 
     return (
         <div className={s.shell}>
             {/* ===== SIDEBAR (visible on desktop) ===== */}
             <aside className={s.sidebar}>
                 <div className={s.sidebarBrand}>
-                    <div className={s.sidebarTitle}>UQMS</div>
-                    <div className={s.sidebarSub}>Small Craft Code Certification</div>
+                    <div className={s.sidebarTitle}>Shipping</div>
+                    <div className={s.sidebarSub}>Shipping Management System</div>
                 </div>
 
                 <nav className={s.sidebarNav}>
@@ -97,10 +101,10 @@ export default function AppShell({ children }) {
 
                 <div className={s.sidebarFooter}>
                     <div className={s.sidebarUser}>
-                        <div className={s.sidebarAvatar}>{user?.initials || 'U'}</div>
+                        <div className={s.sidebarAvatar}>{displayInitials}</div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                            <div className={s.sidebarUserName}>{user?.name || 'User'}</div>
-                            <div className={s.sidebarUserRole}>{user?.role || 'Inspector'}</div>
+                            <div className={s.sidebarUserName}>{displayName}</div>
+                            <div className={s.sidebarUserRole}>{displayRole}</div>
                         </div>
                         <button className={s.logoutBtn} onClick={logout} title="Sign out">
                             <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -115,8 +119,8 @@ export default function AppShell({ children }) {
             <div className={s.main}>
                 {/* Top Header */}
                 <header className={s.header}>
-                    <div className={s.headerTitle}>{titles[pathname] || 'UQMS'}</div>
-                    <div className={s.headerSub}>Small Craft Code Certification</div>
+                    <div className={s.headerTitle}>{titles[pathname] || 'Shipping'}</div>
+                    <div className={s.headerSub}>Shipping Management System</div>
                 </header>
 
                 {/* Page Content */}

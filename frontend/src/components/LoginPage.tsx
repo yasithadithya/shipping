@@ -1,29 +1,24 @@
-'use client';
-
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import s from './LoginPage.module.css';
 
 export default function LoginPage() {
-    const { login } = useAuth();
-    const [email, setEmail] = useState('');
+    const { login, loading: authLoading } = useAuth();
+    const [loginField, setLoginField] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
         setLoading(true);
 
-        // Simulate a slight delay
-        setTimeout(() => {
-            const result = login(email, password);
-            if (!result.success) {
-                setError(result.error);
-            }
-            setLoading(false);
-        }, 600);
+        const result = await login(loginField, password);
+        if (!result.success) {
+            setError(result.error || 'Invalid credentials');
+        }
+        setLoading(false);
     };
 
     return (
@@ -38,21 +33,22 @@ export default function LoginPage() {
                     </svg>
                 </div>
 
-                <h1 className={s.title}>UQMS</h1>
-                <p className={s.subtitle}>Small Craft Code Certification System</p>
+                <h1 className={s.title}>Shipping</h1>
+                <p className={s.subtitle}>Shipping Management System</p>
 
                 {error && <div className={s.error}>{error}</div>}
 
                 <div className={s.field}>
-                    <label className={s.label}>Email Address</label>
+                    <label className={s.label}>Username or Email</label>
                     <input
                         className={s.input}
-                        type="email"
-                        placeholder="you@uqms.gov"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        type="text"
+                        placeholder="Enter username or email"
+                        value={loginField}
+                        onChange={(e) => setLoginField(e.target.value)}
                         required
-                        autoComplete="email"
+                        autoComplete="username"
+                        id="login-field"
                     />
                 </div>
 
@@ -66,16 +62,13 @@ export default function LoginPage() {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         autoComplete="current-password"
+                        id="password-field"
                     />
                 </div>
 
-                <button className={s.submit} type="submit" disabled={loading}>
+                <button className={s.submit} type="submit" disabled={loading || authLoading} id="login-button">
                     {loading ? 'Signing in…' : 'Sign In'}
                 </button>
-
-                <p className={s.hint}>
-                    Demo: <strong>john@uqms.gov</strong> / any password
-                </p>
             </form>
         </div>
     );

@@ -1,50 +1,126 @@
-'use client';
-
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import s from './UserManagement.module.css';
-import Toggle from '@/components/Toggle';
 
 export default function UsersPage() {
-    const { users, addUser, updateUser, deleteUser } = useAuth();
+    const { users, roles, addUser, updateUser, deleteUser } = useAuth();
     const [showModal, setShowModal] = useState(false);
-    const [editingUser, setEditingUser] = useState(null);
-    const [formData, setFormData] = useState({ name: '', email: '', role: 'Inspector', status: 'active' });
-    const [deleteConfirm, setDeleteConfirm] = useState(null);
+    const [editingUser, setEditingUser] = useState<any>(null);
+    const [formData, setFormData] = useState({
+        username: '',
+        email: '',
+        password: '',
+        role: '',
+    });
+    const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [formError, setFormError] = useState('');
 
     const openAdd = () => {
         setEditingUser(null);
-        setFormData({ name: '', email: '', role: 'Inspector', status: 'active' });
+        setFormData({
+            username: '',
+            email: '',
+            password: '',
+            role: roles.length > 0 ? roles[0]._id : '',
+        });
+        setFormError('');
         setShowModal(true);
     };
 
-    const openEdit = (user) => {
+    const openEdit = (user: any) => {
         setEditingUser(user);
-        setFormData({ name: user.name, email: user.email, role: user.role, status: user.status });
+        const roleId = typeof user.role === 'object' ? user.role._id : user.role;
+        setFormData({
+            username: user.username,
+            email: user.email,
+            password: '',
+            role: roleId,
+        });
+        setFormError('');
         setShowModal(true);
     };
 
-    const handleSave = () => {
-        if (!formData.name || !formData.email) return;
-        if (editingUser) {
-            updateUser(editingUser.id, formData);
-        } else {
-            addUser(formData);
+    const handleSave = async () => {
+        if (!formData.username || !formData.email || !formData.role) {
+            setFormError('Username, email, and role are required.');
+            return;
         }
-        setShowModal(false);
+        if (!editingUser && !formData.password) {
+            setFormError('Password is required for new users.');
+            return;
+        }
+
+        setSaving(true);
+        setFormError('');
+
+        try {
+            if (editingUser) {
+                const payload: any = {
+                    username: formData.username,
+                    email: formData.email,
+                    role: formData.role,
+                };
+                if (formData.password) {
+                    payload.password = formData.password;
+                }
+                const userId = editingUser._id || editingUser.id;
+                const result = await updateUser(userId, payload);
+                if (!result.success) {
+                    setFormError(result.error || 'Failed to update user');
+                    setSaving(false);
+                    return;
+                }
+            } else {
+                const result = await addUser({
+                    username: formData.username,
+                    email: formData.email,
+                    password: formData.password,
+                    role: formData.role,
+                });
+                if (!result.success) {
+                    setFormError(result.error || 'Failed to create user');
+                    setSaving(false);
+                    return;
+                }
+            }
+            setShowModal(false);
+        } catch (err: any) {
+            setFormError(err.message || 'An error occurred');
+        } finally {
+            setSaving(false);
+        }
     };
 
-    const handleDelete = (id) => {
-        deleteUser(id);
+    const handleDelete = async (id: string) => {
+        await deleteUser(id);
         setDeleteConfirm(null);
     };
 
-    const roleColors = {
-        'Senior Inspector': '#5856D6',
-        'Inspector': '#007AFF',
-        'Surveyor': '#FF9500',
-        'Admin': '#FF3B30',
-        'Administrator': '#FF3B30',
+    const getInitials = (username: string) => {
+        return username
+            .split(/[\s._-]+/)
+            .map((p) => p[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2);
+    };
+
+    const getRoleName = (user: any): string => {
+        if (typeof user.role === 'object' && user.role) return user.role.roleName;
+        return String(user.role || '');
+    };
+
+    const roleColors: Record<string, string> = {
+        admin: '#FF3B30',
+        inspector: '#007AFF',
+        'senior inspector': '#5856D6',
+        surveyor: '#FF9500',
+    };
+
+    const getRoleColor = (user: any) => {
+        const name = getRoleName(user).toLowerCase();
+        return roleColors[name] || '#007AFF';
     };
 
     return (
@@ -54,7 +130,7 @@ export default function UsersPage() {
                     <h2 className="section-header" style={{ marginBottom: '4px' }}>User Management</h2>
                     <p style={{ fontSize: '14px', color: 'var(--secondary)' }}>{users.length} users registered</p>
                 </div>
-                <button className={s.addBtn} onClick={openAdd}>
+                <button className={s.addBtn} onClick={openAdd} id="add-user-btn">
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                         <path d="M9 3v12M3 9h12" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
                     </svg>
@@ -70,131 +146,187 @@ export default function UsersPage() {
                             <th>User</th>
                             <th>Email</th>
                             <th>Role</th>
-                            <th>Status</th>
                             <th style={{ width: '120px' }}>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {users.map(user => (
-                            <tr key={user.id}>
-                                <td>
-                                    <div className={s.userCell}>
-                                        <div className={s.avatar} style={{ background: `linear-gradient(135deg, ${roleColors[user.role] || '#007AFF'}, #5856D6)` }}>
-                                            {user.initials}
+                        {users.map((user) => {
+                            const userId = user._id || user.id || '';
+                            return (
+                                <tr key={userId}>
+                                    <td>
+                                        <div className={s.userCell}>
+                                            <div
+                                                className={s.avatar}
+                                                style={{ background: `linear-gradient(135deg, ${getRoleColor(user)}, #5856D6)` }}
+                                            >
+                                                {getInitials(user.username)}
+                                            </div>
+                                            <span className={s.userName}>{user.username}</span>
                                         </div>
-                                        <span className={s.userName}>{user.name}</span>
-                                    </div>
-                                </td>
-                                <td className={s.emailCell}>{user.email}</td>
-                                <td>
-                                    <span className={s.roleBadge} style={{ background: `${roleColors[user.role] || '#007AFF'}14`, color: roleColors[user.role] || '#007AFF' }}>
-                                        {user.role}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span className={`${s.statusDot} ${user.status === 'active' ? s.active : s.inactive}`}></span>
-                                    {user.status === 'active' ? 'Active' : 'Inactive'}
-                                </td>
-                                <td>
-                                    <div className={s.actions}>
-                                        <button className={s.actionBtn} onClick={() => openEdit(user)} title="Edit">
-                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                                <path d="M11.5 2.5l2 2M2 14l1-4L11.5 1.5l2 2L5 12l-4 1z" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                                            </svg>
-                                        </button>
-                                        <button className={`${s.actionBtn} ${s.deleteBtn}`} onClick={() => setDeleteConfirm(user.id)} title="Delete">
-                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                                <path d="M3 4h10M6 4V3a1 1 0 011-1h2a1 1 0 011 1v1M5 4v8a1 1 0 001 1h4a1 1 0 001-1V4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
+                                    </td>
+                                    <td className={s.emailCell}>{user.email}</td>
+                                    <td>
+                                        <span
+                                            className={s.roleBadge}
+                                            style={{
+                                                background: `${getRoleColor(user)}14`,
+                                                color: getRoleColor(user),
+                                            }}
+                                        >
+                                            {getRoleName(user)}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div className={s.actions}>
+                                            <button className={s.actionBtn} onClick={() => openEdit(user)} title="Edit">
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M11.5 2.5l2 2M2 14l1-4L11.5 1.5l2 2L5 12l-4 1z" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                                                </svg>
+                                            </button>
+                                            <button className={`${s.actionBtn} ${s.deleteBtn}`} onClick={() => setDeleteConfirm(userId)} title="Delete">
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M3 4h10M6 4V3a1 1 0 011-1h2a1 1 0 011 1v1M5 4v8a1 1 0 001 1h4a1 1 0 001-1V4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
 
             {/* Mobile Cards */}
             <div className={s.mobileCards}>
-                {users.map(user => (
-                    <div key={user.id} className={s.mobileCard}>
-                        <div className={s.mobileCardTop}>
-                            <div className={s.avatar} style={{ background: `linear-gradient(135deg, ${roleColors[user.role] || '#007AFF'}, #5856D6)` }}>
-                                {user.initials}
+                {users.map((user) => {
+                    const userId = user._id || user.id || '';
+                    return (
+                        <div key={userId} className={s.mobileCard}>
+                            <div className={s.mobileCardTop}>
+                                <div
+                                    className={s.avatar}
+                                    style={{ background: `linear-gradient(135deg, ${getRoleColor(user)}, #5856D6)` }}
+                                >
+                                    {getInitials(user.username)}
+                                </div>
+                                <div className={s.mobileCardInfo}>
+                                    <div className={s.userName}>{user.username}</div>
+                                    <div className={s.mobileEmail}>{user.email}</div>
+                                </div>
                             </div>
-                            <div className={s.mobileCardInfo}>
-                                <div className={s.userName}>{user.name}</div>
-                                <div className={s.mobileEmail}>{user.email}</div>
+                            <div className={s.mobileCardBottom}>
+                                <span
+                                    className={s.roleBadge}
+                                    style={{
+                                        background: `${getRoleColor(user)}14`,
+                                        color: getRoleColor(user),
+                                    }}
+                                >
+                                    {getRoleName(user)}
+                                </span>
+                                <div className={s.actions}>
+                                    <button className={s.actionBtn} onClick={() => openEdit(user)}>Edit</button>
+                                    <button className={`${s.actionBtn} ${s.deleteBtn}`} onClick={() => setDeleteConfirm(userId)}>Delete</button>
+                                </div>
                             </div>
-                            <span className={`${s.statusDot} ${user.status === 'active' ? s.active : s.inactive}`}></span>
                         </div>
-                        <div className={s.mobileCardBottom}>
-                            <span className={s.roleBadge} style={{ background: `${roleColors[user.role] || '#007AFF'}14`, color: roleColors[user.role] || '#007AFF' }}>
-                                {user.role}
-                            </span>
-                            <div className={s.actions}>
-                                <button className={s.actionBtn} onClick={() => openEdit(user)}>Edit</button>
-                                <button className={`${s.actionBtn} ${s.deleteBtn}`} onClick={() => setDeleteConfirm(user.id)}>Delete</button>
-                            </div>
-                        </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
 
             {/* Add/Edit Modal */}
             {showModal && (
                 <div className={s.overlay} onClick={() => setShowModal(false)}>
-                    <div className={s.modal} onClick={e => e.stopPropagation()}>
+                    <div className={s.modal} onClick={(e) => e.stopPropagation()}>
                         <div className={s.modalHeader}>
                             <h3 className={s.modalTitle}>{editingUser ? 'Edit User' : 'Add New User'}</h3>
                             <button className={s.closeBtn} onClick={() => setShowModal(false)}>✕</button>
                         </div>
 
                         <div className={s.modalBody}>
-                            <label className="form-label">Full Name</label>
+                            {formError && (
+                                <div
+                                    style={{
+                                        background: 'rgba(255, 59, 48, .08)',
+                                        color: 'var(--red)',
+                                        fontSize: '13px',
+                                        fontWeight: 500,
+                                        padding: '10px 14px',
+                                        borderRadius: '10px',
+                                        marginBottom: '16px',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {formError}
+                                </div>
+                            )}
+
+                            <label className="form-label">Username</label>
                             <input
                                 className="form-input"
                                 type="text"
-                                placeholder="e.g. Jane Smith"
-                                value={formData.name}
-                                onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
+                                placeholder="e.g. johndoe"
+                                value={formData.username}
+                                onChange={(e) => setFormData((p) => ({ ...p, username: e.target.value }))}
+                                id="user-username-input"
                             />
 
                             <label className="form-label">Email Address</label>
                             <input
                                 className="form-input"
                                 type="email"
-                                placeholder="e.g. jane@uqms.gov"
+                                placeholder="e.g. john@example.com"
                                 value={formData.email}
-                                onChange={e => setFormData(p => ({ ...p, email: e.target.value }))}
+                                onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
+                                id="user-email-input"
+                            />
+
+                            <label className="form-label">
+                                Password {editingUser && <span style={{ fontWeight: 400, color: 'var(--separator)' }}>(leave blank to keep current)</span>}
+                            </label>
+                            <input
+                                className="form-input"
+                                type="password"
+                                placeholder={editingUser ? 'Leave blank to keep current' : 'Min 6 characters'}
+                                value={formData.password}
+                                onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
+                                id="user-password-input"
                             />
 
                             <label className="form-label">Role</label>
                             <select
                                 className="form-input"
                                 value={formData.role}
-                                onChange={e => setFormData(p => ({ ...p, role: e.target.value }))}
+                                onChange={(e) => setFormData((p) => ({ ...p, role: e.target.value }))}
+                                id="user-role-select"
                             >
-                                <option>Inspector</option>
-                                <option>Senior Inspector</option>
-                                <option>Surveyor</option>
-                                <option>Admin</option>
+                                {roles.length === 0 && <option value="">No roles available</option>}
+                                {roles.map((r) => (
+                                    <option key={r._id} value={r._id}>
+                                        {r.roleName}
+                                    </option>
+                                ))}
                             </select>
-
-                            <div style={{ marginTop: '4px' }}>
-                                <Toggle
-                                    label="Account Active"
-                                    checked={formData.status === 'active'}
-                                    onChange={on => setFormData(p => ({ ...p, status: on ? 'active' : 'inactive' }))}
-                                />
-                            </div>
                         </div>
 
                         <div className={s.modalFooter}>
-                            <button className="btn-secondary" style={{ width: '100%', minWidth: 0 }} onClick={() => setShowModal(false)}>Cancel</button>
-                            <button className="btn-primary" style={{ width: '100%', minWidth: 0, marginBottom: 0 }} onClick={handleSave}>
-                                {editingUser ? 'Save Changes' : 'Add User'}
+                            <button
+                                className="btn-secondary"
+                                style={{ width: '100%', minWidth: 0 }}
+                                onClick={() => setShowModal(false)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className="btn-primary"
+                                style={{ width: '100%', minWidth: 0, marginBottom: 0 }}
+                                onClick={handleSave}
+                                disabled={saving}
+                                id="user-save-btn"
+                            >
+                                {saving ? 'Saving…' : editingUser ? 'Save Changes' : 'Add User'}
                             </button>
                         </div>
                     </div>
@@ -204,15 +336,27 @@ export default function UsersPage() {
             {/* Delete Confirmation */}
             {deleteConfirm && (
                 <div className={s.overlay} onClick={() => setDeleteConfirm(null)}>
-                    <div className={s.modal} onClick={e => e.stopPropagation()} style={{ maxWidth: '360px' }}>
+                    <div className={s.modal} onClick={(e) => e.stopPropagation()} style={{ maxWidth: '360px' }}>
                         <div className={s.modalBody} style={{ textAlign: 'center', padding: '28px 24px' }}>
                             <div style={{ fontSize: '40px', marginBottom: '12px' }}>⚠️</div>
                             <h3 className={s.modalTitle} style={{ marginBottom: '8px' }}>Delete User?</h3>
                             <p style={{ fontSize: '14px', color: 'var(--secondary)' }}>This action cannot be undone.</p>
                         </div>
                         <div className={s.modalFooter}>
-                            <button className="btn-secondary" style={{ width: '100%', minWidth: 0 }} onClick={() => setDeleteConfirm(null)}>Cancel</button>
-                            <button className="btn-primary" style={{ width: '100%', minWidth: 0, marginBottom: 0, background: 'var(--red)' }} onClick={() => handleDelete(deleteConfirm)}>Delete</button>
+                            <button
+                                className="btn-secondary"
+                                style={{ width: '100%', minWidth: 0 }}
+                                onClick={() => setDeleteConfirm(null)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className="btn-primary"
+                                style={{ width: '100%', minWidth: 0, marginBottom: 0, background: 'var(--red)' }}
+                                onClick={() => handleDelete(deleteConfirm)}
+                            >
+                                Delete
+                            </button>
                         </div>
                     </div>
                 </div>
