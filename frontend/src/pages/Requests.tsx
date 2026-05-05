@@ -13,7 +13,7 @@ export default function RequestsPage() {
     return (
         <>
             <h2 className="section-header">New Customer Request</h2>
-            <p style={{ fontSize: '14px', color: 'var(--secondary)', marginBottom: '20px' }}>
+            <p style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '20px' }}>
                 Complete the fields below to generate a new Schedule 2 form.
             </p>
 

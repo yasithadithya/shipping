@@ -1,3 +1,6 @@
+/* ========== GOOGLE FONT ========== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 /* ========== RESET & CUSTOM PROPERTIES ========== */
 *,
 *::before,
@@ -8,20 +11,33 @@
 }
 
 :root {
-  --bg: #F2F2F7;
-  --card: #FFFFFF;
-  --blue: #007AFF;
-  --red: #FF3B30;
-  --orange: #FF9500;
-  --green: #34C759;
-  --label: #1C1C1E;
-  --secondary: #8E8E93;
-  --separator: #C6C6C8;
-  --fill: #E5E5EA;
-  --radius: 16px;
-  --radius-lg: 20px;
-  --shadow: 0 2px 12px rgba(0, 0, 0, .06);
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+  --bg: #0B0F1A;
+  --bg-subtle: #111827;
+  --card: #1A1F2E;
+  --card-hover: #1F2537;
+  --surface: #252B3B;
+  --primary: #3B82F6;
+  --primary-hover: #2563EB;
+  --primary-glow: rgba(59, 130, 246, .15);
+  --accent: #8B5CF6;
+  --red: #EF4444;
+  --red-subtle: rgba(239, 68, 68, .12);
+  --orange: #F59E0B;
+  --orange-subtle: rgba(245, 158, 11, .1);
+  --green: #10B981;
+  --green-subtle: rgba(16, 185, 129, .1);
+  --label: #F1F5F9;
+  --secondary: #94A3B8;
+  --muted: #64748B;
+  --separator: rgba(148, 163, 184, .12);
+  --fill: #1E2433;
+  --border: rgba(148, 163, 184, .08);
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .2);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, .4);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --transition: .2s cubic-bezier(.4, 0, .2, 1);
 }
 
 html,
@@ -35,25 +51,50 @@ body {
   color: var(--label);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, .15);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, .25);
 }
 
 /* ========== CARDS ========== */
 .card {
   background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 18px;
+  padding: 20px;
   margin-bottom: 16px;
+  transition: border-color var(--transition);
+}
+
+.card:hover {
+  border-color: rgba(148, 163, 184, .14);
 }
 
 .card-header {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: .5px;
+  letter-spacing: 1px;
   margin-bottom: 12px;
-  padding-left: 4px;
+  padding-left: 2px;
 }
 
 /* ========== BUTTONS ========== */
@@ -61,82 +102,88 @@ body {
   display: block;
   width: 100%;
   font-family: var(--font);
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
   color: #fff;
-  background: var(--blue);
+  background: var(--primary);
   border: none;
-  border-radius: 14px;
-  padding: 16px;
+  border-radius: 10px;
+  padding: 13px 24px;
   cursor: pointer;
-  transition: filter .15s, transform .1s;
+  transition: background var(--transition), transform .1s, box-shadow var(--transition);
   margin-bottom: 12px;
+  letter-spacing: -.01em;
 }
 
 .btn-primary:hover {
-  filter: brightness(.95);
+  background: var(--primary-hover);
+  box-shadow: 0 0 20px var(--primary-glow);
 }
 
 .btn-primary:active {
-  filter: brightness(.88);
-  transform: scale(.985);
+  transform: scale(.98);
 }
 
 .btn-secondary {
   display: block;
   width: 100%;
   font-family: var(--font);
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--blue);
-  background: var(--fill);
-  border: none;
-  border-radius: 14px;
-  padding: 16px;
+  color: var(--secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 24px;
   cursor: pointer;
-  transition: filter .15s, transform .1s;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
   margin-bottom: 12px;
+  letter-spacing: -.01em;
 }
 
 .btn-secondary:hover {
-  filter: brightness(.97);
+  background: var(--card-hover);
+  color: var(--label);
+  border-color: rgba(148, 163, 184, .18);
 }
 
 .btn-secondary:active {
-  filter: brightness(.92);
-  transform: scale(.985);
+  transform: scale(.98);
 }
 
 /* ========== FORM INPUTS ========== */
 .form-label {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--secondary);
   margin-bottom: 6px;
-  padding-left: 4px;
+  padding-left: 2px;
+  letter-spacing: .02em;
+  text-transform: uppercase;
 }
 
 .form-input {
   width: 100%;
   font-family: var(--font);
-  font-size: 16px;
-  padding: 14px 16px;
-  border: none;
-  background: var(--bg);
-  border-radius: 12px;
+  font-size: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  border-radius: 10px;
   outline: none;
   margin-bottom: 16px;
-  transition: box-shadow .2s;
+  transition: border-color var(--transition), box-shadow var(--transition);
   color: var(--label);
 }
 
 .form-input:focus {
-  box-shadow: 0 0 0 3px rgba(0, 122, 255, .25);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .form-input::placeholder {
-  color: var(--separator);
+  color: var(--muted);
 }
 
 .form-textarea {
@@ -146,32 +193,34 @@ body {
 
 /* ========== UPLOAD AREA ========== */
 .upload-area {
-  border: 2px dashed var(--separator);
-  border-radius: 14px;
+  border: 1.5px dashed rgba(148, 163, 184, .2);
+  border-radius: 12px;
   padding: 28px 16px;
   text-align: center;
   cursor: pointer;
   margin-bottom: 16px;
-  transition: border-color .2s, background .2s;
+  transition: border-color var(--transition), background var(--transition);
+  background: rgba(59, 130, 246, .02);
 }
 
 .upload-area:hover {
-  border-color: var(--blue);
-  background: rgba(0, 122, 255, .04);
+  border-color: var(--primary);
+  background: var(--primary-glow);
 }
 
 .upload-icon {
-  font-size: 32px;
+  font-size: 28px;
   margin-bottom: 8px;
+  opacity: .7;
 }
 
 .upload-text {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--secondary);
 }
 
 .upload-text span {
-  color: var(--blue);
+  color: var(--primary);
   font-weight: 600;
 }
 
@@ -179,26 +228,33 @@ body {
 .list-item {
   display: flex;
   align-items: center;
-  padding: 14px 4px;
+  padding: 14px 8px;
   gap: 14px;
-  border-bottom: .5px solid var(--separator);
+  border-bottom: 1px solid var(--separator);
   cursor: pointer;
-  transition: background .15s;
+  transition: background var(--transition);
+  border-radius: 8px;
+  margin: 0 -8px;
 }
 
 .list-item:last-child {
   border-bottom: none;
 }
 
+.list-item:hover {
+  background: rgba(148, 163, 184, .04);
+}
+
 .list-item:active {
-  background: var(--fill);
+  background: rgba(148, 163, 184, .08);
 }
 
 .list-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
 }
 
 .list-body {
@@ -207,36 +263,39 @@ body {
 }
 
 .list-title {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
 }
 
 .list-sub {
-  font-size: 13px;
-  color: var(--secondary);
+  font-size: 12px;
+  color: var(--muted);
   margin-top: 2px;
 }
 
 .chevron {
   flex-shrink: 0;
-  width: 8px;
-  height: 14px;
-  color: var(--separator);
+  width: 7px;
+  height: 12px;
+  color: var(--muted);
+  opacity: .6;
 }
 
 /* ========== SECTION HEADER ========== */
 .section-header {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: -.3px;
+  letter-spacing: -.02em;
   margin-bottom: 14px;
+  color: var(--label);
 }
 
 /* ========== ANIMATIONS ========== */
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
 
   to {
@@ -246,7 +305,7 @@ body {
 }
 
 .animate-in {
-  animation: fadeUp .4s ease both;
+  animation: fadeUp .45s cubic-bezier(.4, 0, .2, 1) both;
 }
 
 .animate-in:nth-child(2) {
@@ -267,38 +326,64 @@ body {
 
 /* ========== DASHBOARD ========== */
 .greeting {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -.4px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.03em;
   margin-bottom: 4px;
+  background: linear-gradient(135deg, var(--label) 0%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .stat-card {
   background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 16px;
+  padding: 18px;
   text-align: center;
+  transition: transform var(--transition), border-color var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--transition);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(148, 163, 184, .14);
 }
 
 .stat-value {
-  font-size: 34px;
-  font-weight: 700;
+  font-size: 32px;
+  font-weight: 800;
   line-height: 1.1;
+  letter-spacing: -.03em;
 }
 
 .stat-label {
-  font-size: 12px;
-  color: var(--secondary);
-  margin-top: 4px;
-  font-weight: 500;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
 }
 
 /* ========== CERTIFICATE SUCCESS ========== */
@@ -308,46 +393,51 @@ body {
 }
 
 .cert-icon {
-  width: 100px;
-  height: 100px;
-  border-radius: 28px;
-  background: linear-gradient(135deg, #34C759 0%, #30B950 100%);
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 24px;
-  box-shadow: 0 8px 28px rgba(52, 199, 89, .3);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, .25);
 }
 
 .cert-title {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   margin-bottom: 6px;
+  letter-spacing: -.02em;
 }
 
 .cert-sub {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--secondary);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .cert-badge {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 11px;
   font-weight: 700;
-  background: rgba(52, 199, 89, .12);
+  background: var(--green-subtle);
   color: var(--green);
   margin-bottom: 32px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
 }
 
 .cert-detail {
   display: flex;
   justify-content: space-between;
-  padding: 12px 4px;
-  border-bottom: .5px solid var(--separator);
-  font-size: 14px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--separator);
+  font-size: 13px;
 }
 
 .cert-detail:last-child {
@@ -355,11 +445,12 @@ body {
 }
 
 .cert-detail-label {
-  color: var(--secondary);
+  color: var(--muted);
 }
 
 .cert-detail-value {
   font-weight: 600;
+  color: var(--label);
 }
 
 .cert-buttons {
@@ -369,17 +460,17 @@ body {
 /* ========== DESKTOP RESPONSIVE ========== */
 @media (min-width: 768px) {
   .greeting {
-    font-size: 34px;
+    font-size: 32px;
   }
 
   .section-header {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .stat-grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
-    margin-bottom: 28px;
+    margin-bottom: 32px;
   }
 
   .stat-card {
@@ -387,11 +478,11 @@ body {
   }
 
   .stat-value {
-    font-size: 40px;
+    font-size: 38px;
   }
 
   .stat-label {
-    font-size: 13px;
+    font-size: 11px;
   }
 
   .card {
@@ -403,7 +494,7 @@ body {
   .btn-secondary {
     width: auto;
     display: inline-block;
-    min-width: 260px;
+    min-width: 240px;
     text-align: center;
   }
 
@@ -420,7 +511,7 @@ body {
   }
 
   .list-title {
-    font-size: 17px;
+    font-size: 15px;
   }
 
   .cert-buttons {
@@ -437,7 +528,7 @@ body {
 
   .cert-detail {
     padding: 14px 8px;
-    font-size: 15px;
+    font-size: 14px;
   }
 }
 
@@ -447,6 +538,6 @@ body {
   }
 
   .stat-value {
-    font-size: 44px;
+    font-size: 42px;
   }
 }

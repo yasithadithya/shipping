@@ -112,10 +112,10 @@ export default function UsersPage() {
     };
 
     const roleColors: Record<string, string> = {
-        admin: '#FF3B30',
-        inspector: '#007AFF',
-        'senior inspector': '#5856D6',
-        surveyor: '#FF9500',
+        admin: '#EF4444',
+        inspector: '#3B82F6',
+        'senior inspector': '#8B5CF6',
+        surveyor: '#F59E0B',
     };
 
     const getRoleColor = (user: any) => {
@@ -128,7 +128,7 @@ export default function UsersPage() {
             <div className={s.topBar}>
                 <div>
                     <h2 className="section-header" style={{ marginBottom: '4px' }}>User Management</h2>
-                    <p style={{ fontSize: '14px', color: 'var(--secondary)' }}>{users.length} users registered</p>
+                    <p style={{ fontSize: '13px', color: 'var(--muted)' }}>{users.length} users registered</p>
                 </div>
                 <button className={s.addBtn} onClick={openAdd} id="add-user-btn">
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -158,7 +158,7 @@ export default function UsersPage() {
                                         <div className={s.userCell}>
                                             <div
                                                 className={s.avatar}
-                                                style={{ background: `linear-gradient(135deg, ${getRoleColor(user)}, #5856D6)` }}
+                                                style={{ background: `linear-gradient(135deg, ${getRoleColor(user)}, #6366F1)` }}
                                             >
                                                 {getInitials(user.username)}
                                             </div>
@@ -207,7 +207,7 @@ export default function UsersPage() {
                             <div className={s.mobileCardTop}>
                                 <div
                                     className={s.avatar}
-                                    style={{ background: `linear-gradient(135deg, ${getRoleColor(user)}, #5856D6)` }}
+                                    style={{ background: `linear-gradient(135deg, ${getRoleColor(user)}, #6366F1)` }}
                                 >
                                     {getInitials(user.username)}
                                 </div>
@@ -249,7 +249,7 @@ export default function UsersPage() {
                             {formError && (
                                 <div
                                     style={{
-                                        background: 'rgba(255, 59, 48, .08)',
+                                        background: 'var(--red-subtle)',
                                         color: 'var(--red)',
                                         fontSize: '13px',
                                         fontWeight: 500,
@@ -257,6 +257,7 @@ export default function UsersPage() {
                                         borderRadius: '10px',
                                         marginBottom: '16px',
                                         textAlign: 'center',
+                                        border: '1px solid rgba(239,68,68,.15)',
                                     }}
                                 >
                                     {formError}
@@ -340,7 +341,7 @@ export default function UsersPage() {
                         <div className={s.modalBody} style={{ textAlign: 'center', padding: '28px 24px' }}>
                             <div style={{ fontSize: '40px', marginBottom: '12px' }}>⚠️</div>
                             <h3 className={s.modalTitle} style={{ marginBottom: '8px' }}>Delete User?</h3>
-                            <p style={{ fontSize: '14px', color: 'var(--secondary)' }}>This action cannot be undone.</p>
+                            <p style={{ fontSize: '13px', color: 'var(--muted)' }}>This action cannot be undone.</p>
                         </div>
                         <div className={s.modalFooter}>
                             <button

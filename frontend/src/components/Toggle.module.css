@@ -6,18 +6,19 @@
 }
 
 .label {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 400;
+    color: var(--secondary);
 }
 
 .labelSmall {
-    font-size: 15px;
+    font-size: 13px;
 }
 
 .toggle {
     position: relative;
-    width: 51px;
-    height: 31px;
+    width: 44px;
+    height: 24px;
     cursor: pointer;
     flex-shrink: 0;
 }
@@ -32,25 +33,27 @@
 .track {
     position: absolute;
     inset: 0;
-    background: var(--fill);
-    border-radius: 16px;
-    transition: background .25s;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: background .25s, border-color .25s;
 }
 
 .input:checked+.track {
     background: var(--green);
+    border-color: var(--green);
 }
 
 .knob {
     position: absolute;
     top: 2px;
     left: 2px;
-    width: 27px;
-    height: 27px;
+    width: 20px;
+    height: 20px;
     background: #fff;
     border-radius: 50%;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
-    transition: transform .25s;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    transition: transform .25s cubic-bezier(.4,0,.2,1);
     pointer-events: none;
 }
 

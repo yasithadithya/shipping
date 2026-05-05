@@ -19,7 +19,7 @@ export default function SurveysPage() {
                 onChange={(idx) => setSegIndex(idx)}
             />
 
-            <p style={{ fontSize: '13px', color: 'var(--secondary)', marginBottom: '14px' }}>
+            <p style={{ fontSize: '12px', color: 'var(--muted)', marginBottom: '14px' }}>
                 {segIndex === 0
                     ? 'All fields are blank — enter survey data from scratch.'
                     : 'Auto-filled with historical data from previous surveys.'}
