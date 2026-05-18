@@ -5,7 +5,7 @@ import User from '../models/User';
 // Create a new role
 export const createRole = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { roleName } = req.body;
+    const { roleName, permissions } = req.body;
 
     if (!roleName) {
       res.status(400).json({
@@ -25,7 +25,7 @@ export const createRole = async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    const role = new Role({ roleName: roleName.toLowerCase() });
+    const role = new Role({ roleName: roleName.toLowerCase(), permissions: permissions || [] });
     await role.save();
 
     res.status(201).json({
@@ -52,7 +52,7 @@ export const createRole = async (req: Request, res: Response): Promise<void> => 
 // Get all roles
 export const getAllRoles = async (_req: Request, res: Response): Promise<void> => {
   try {
-    const roles = await Role.find().sort({ createdAt: -1 });
+    const roles = await Role.find().sort({ createdAt: -1 }).populate('permissions.module');
 
     res.status(200).json({
       success: true,
@@ -71,7 +71,7 @@ export const getAllRoles = async (_req: Request, res: Response): Promise<void> =
 // Get role by ID
 export const getRoleById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const role = await Role.findById(req.params.id);
+    const role = await Role.findById(req.params.id).populate('permissions.module');
 
     if (!role) {
       res.status(404).json({
@@ -104,7 +104,7 @@ export const getRoleById = async (req: Request, res: Response): Promise<void> =>
 // Update role
 export const updateRole = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { roleName } = req.body;
+    const { roleName, permissions } = req.body;
 
     if (!roleName) {
       res.status(400).json({
@@ -116,7 +116,7 @@ export const updateRole = async (req: Request, res: Response): Promise<void> => 
 
     const role = await Role.findByIdAndUpdate(
       req.params.id,
-      { roleName: roleName.toLowerCase() },
+      { roleName: roleName.toLowerCase(), permissions: permissions || [] },
       { new: true, runValidators: true }
     );
 

@@ -3,3 +3,4 @@ export * from './client';
 export * from './services/auth.service';
 export * from './services/users.service';
 export * from './services/roles.service';
+export * from './services/modules.service';

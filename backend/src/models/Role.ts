@@ -1,7 +1,13 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
+export interface IRolePermission {
+  module: mongoose.Types.ObjectId;
+  actions: string[];
+}
+
 export interface IRole extends Document {
   roleName: string;
+  permissions: IRolePermission[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -14,6 +20,21 @@ const roleSchema: Schema = new Schema(
       unique: true,
       trim: true,
     },
+    permissions: [
+      {
+        module: {
+          type: Schema.Types.ObjectId,
+          ref: 'Module',
+          required: true,
+        },
+        actions: [
+          {
+            type: String,
+            enum: ['create', 'read', 'update', 'delete'],
+          },
+        ],
+      },
+    ],
   },
   {
     timestamps: true,

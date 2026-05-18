@@ -7,6 +7,7 @@ import {
   deleteRole,
 } from '../controllers/roleController';
 import authMiddleware from '../middleware/auth';
+import adminAuthMiddleware from '../middleware/adminAuth';
 
 const router = Router();
 
@@ -53,7 +54,7 @@ router.use(authMiddleware);
  *       401:
  *         description: Unauthorized
  */
-router.post('/', createRole);
+router.post('/', adminAuthMiddleware, createRole);
 
 /**
  * @swagger
@@ -169,7 +170,7 @@ router.get('/:id', getRoleById);
  *       401:
  *         description: Unauthorized
  */
-router.put('/:id', updateRole);
+router.put('/:id', adminAuthMiddleware, updateRole);
 
 /**
  * @swagger
@@ -197,6 +198,6 @@ router.put('/:id', updateRole);
  *       401:
  *         description: Unauthorized
  */
-router.delete('/:id', deleteRole);
+router.delete('/:id', adminAuthMiddleware, deleteRole);
 
 export default router;

@@ -2,80 +2,132 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import s from './AppShell.module.css';
 
-const tabs = [
-    {
-        label: 'Dashboard',
-        href: '/',
-        icon: (
-            <svg viewBox="0 0 26 26" fill="none">
-                <path d="M4 12.5L13 4l9 8.5V22a1 1 0 01-1 1H5a1 1 0 01-1-1V12.5z" stroke="currentColor" strokeWidth="1.8" fill="none" />
-                <rect x="10" y="16" width="6" height="7" rx=".5" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-        ),
-    },
-    {
-        label: 'Requests',
-        href: '/requests',
-        icon: (
-            <svg viewBox="0 0 26 26" fill="none">
-                <rect x="4" y="3" width="18" height="20" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
-                <path d="M9 9h8M9 13h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                <circle cx="19" cy="19" r="5" fill="currentColor" stroke="none" opacity=".2" />
-                <path d="M19 17v4M17 19h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-        ),
-    },
-    {
-        label: 'Surveys',
-        href: '/surveys',
-        icon: (
-            <svg viewBox="0 0 26 26" fill="none">
-                <rect x="4" y="4" width="18" height="18" rx="3" stroke="currentColor" strokeWidth="1.8" />
-                <path d="M9 10l2 2 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M9 17h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-        ),
-    },
-    {
-        label: 'Certificates',
-        href: '/certificates',
-        icon: (
-            <svg viewBox="0 0 26 26" fill="none">
-                <path d="M7 3h12a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" stroke="currentColor" strokeWidth="1.8" />
-                <circle cx="13" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M10.5 15l-1 5 3.5-2 3.5 2-1-5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-        ),
-    },
-    {
-        label: 'Users',
-        href: '/users',
-        icon: (
-            <svg viewBox="0 0 26 26" fill="none">
-                <circle cx="13" cy="10" r="4" stroke="currentColor" strokeWidth="1.8" />
-                <path d="M5 22c0-4 3.5-7 8-7s8 3 8 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-        ),
-    },
-];
+const defaultIcon = (
+    <svg viewBox="0 0 26 26" fill="none">
+        <rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+        <rect x="15" y="4" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+        <rect x="4" y="15" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+        <rect x="15" y="15" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+);
 
-const titles: Record<string, string> = {
-    '/': 'Dashboard',
-    '/requests': 'New Request',
-    '/surveys': 'Survey Entry',
-    '/certificates': 'Certificate Issuance',
-    '/users': 'User Management',
+const iconMap: Record<string, React.ReactNode> = {
+    'dashboard': (
+        <svg viewBox="0 0 26 26" fill="none">
+            <path d="M4 12.5L13 4l9 8.5V22a1 1 0 01-1 1H5a1 1 0 01-1-1V12.5z" stroke="currentColor" strokeWidth="1.8" fill="none" />
+            <rect x="10" y="16" width="6" height="7" rx=".5" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+    ),
+    'reporting': (
+        <svg viewBox="0 0 26 26" fill="none">
+            <rect x="4" y="3" width="18" height="20" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M9 9h8M9 13h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="19" cy="19" r="5" fill="currentColor" stroke="none" opacity=".2" />
+            <path d="M19 17v4M17 19h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+    ),
+    'hr': (
+        <svg viewBox="0 0 26 26" fill="none">
+            <circle cx="13" cy="10" r="4" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M5 22c0-4 3.5-7 8-7s8 3 8 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+    ),
+    'admin': (
+        <svg viewBox="0 0 26 26" fill="none">
+            <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+    ),
+    'finance': (
+        <svg viewBox="0 0 26 26" fill="none">
+            <path d="M12 4v18M8 8h6a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8h8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+    )
+};
+
+const formatName = (name: string) => {
+    return name.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 };
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const { pathname } = useLocation();
-    const { user, logout } = useAuth();
+    const { user, logout, modules } = useAuth();
 
     const displayName = user?.username || 'User';
     const displayRole = typeof user?.role === 'object' && user.role
         ? user.role.roleName
         : (user?.role as unknown as string) || 'User';
     const displayInitials = user?.initials || 'U';
+
+    const hasAccess = (moduleName: string) => {
+        if (!user || !user.role || typeof user.role !== 'object') return false;
+        if (user.role.roleName.toLowerCase() === 'admin') return true;
+        if (moduleName === 'Dashboard') return true;
+        
+        const rolePerms = user.role.permissions || [];
+        // Map moduleName to actual module ID from `modules` list
+        const mod = modules.find(m => m.name.toLowerCase() === moduleName.toLowerCase());
+        if (!mod) return false;
+        
+        const perm = rolePerms.find((p: any) => p.module === mod._id || (p.module && p.module._id === mod._id));
+        return !!(perm && perm.actions && perm.actions.includes('read'));
+    };
+
+    // Dynamically build tabs from modules DB
+    const buildSidebar = () => {
+        const dynamicTabs = [
+            {
+                label: 'Dashboard',
+                href: '/',
+                icon: iconMap['dashboard'],
+            }
+        ];
+
+        // Top level modules
+        const topModules = modules.filter(m => !m.parentId);
+        
+        for (const mod of topModules) {
+            if (hasAccess(mod.name)) {
+                const modNameLower = mod.name.toLowerCase().replace(/\s+/g, '-');
+                dynamicTabs.push({
+                    label: mod.name,
+                    href: `/${modNameLower}`,
+                    icon: iconMap[modNameLower] || defaultIcon,
+                });
+
+                // Add Sub-modules
+                const subModules = modules.filter(m => {
+                    const parentId = m.parentId && typeof m.parentId === 'object' ? (m.parentId as any)._id : m.parentId;
+                    return parentId === mod._id;
+                });
+
+                for (const sub of subModules) {
+                    if (hasAccess(sub.name)) {
+                        dynamicTabs.push({
+                            label: sub.name,
+                            href: `/${modNameLower}/${sub.name.toLowerCase().replace(/\s+/g, '-')}`,
+                            icon: <span style={{ marginLeft: '12px', fontSize: '10px' }}>↳</span>,
+                        });
+                    }
+                }
+
+                // Append static Admin routes if this is Admin module
+                if (mod.name.toLowerCase() === 'admin' && user?.role && (user.role as any).roleName?.toLowerCase() === 'admin') {
+                    dynamicTabs.push(
+                        { label: 'User Management', href: '/users', icon: <span style={{ marginLeft: '12px', fontSize: '10px' }}>↳</span> },
+                        { label: 'Role Management', href: '/roles', icon: <span style={{ marginLeft: '12px', fontSize: '10px' }}>↳</span> },
+                        { label: 'Module Management', href: '/modules', icon: <span style={{ marginLeft: '12px', fontSize: '10px' }}>↳</span> }
+                    );
+                }
+            }
+        }
+
+        return dynamicTabs;
+    };
+
+    const visibleTabs = buildSidebar();
+
+    const currentTitle = pathname === '/' ? 'Dashboard' : formatName(pathname.split('/').pop() || '');
 
     return (
         <div className={s.shell}>
@@ -87,7 +139,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
 
                 <nav className={s.sidebarNav}>
-                    {tabs.map((tab) => (
+                    {visibleTabs.map((tab) => (
                         <Link
                             key={tab.href}
                             to={tab.href}
@@ -119,7 +171,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <div className={s.main}>
                 {/* Top Header */}
                 <header className={s.header}>
-                    <div className={s.headerTitle}>{titles[pathname] || 'Shipping'}</div>
+                    <div className={s.headerTitle}>{currentTitle}</div>
                     <div className={s.headerSub}>Shipping Management System</div>
                 </header>
 
@@ -131,7 +183,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* ===== BOTTOM TAB BAR (visible on mobile) ===== */}
             <nav className={s.tabBar}>
-                {tabs.map((tab) => (
+                {visibleTabs.map((tab) => (
                     <Link
                         key={tab.href}
                         to={tab.href}

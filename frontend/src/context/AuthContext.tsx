@@ -3,8 +3,10 @@ import {
   authService,
   usersService,
   rolesService,
+  modulesService,
   type ApiUser,
   type ApiRole,
+  type ApiModule,
 } from '@/api';
 
 interface AuthUser {
@@ -19,6 +21,7 @@ interface AuthContextType {
   user: AuthUser | null;
   users: ApiUser[];
   roles: ApiRole[];
+  modules: ApiModule[];
   loading: boolean;
   login: (login: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
@@ -26,6 +29,12 @@ interface AuthContextType {
   updateUser: (id: string, payload: { username?: string; email?: string; password?: string; role?: string }) => Promise<{ success: boolean; error?: string }>;
   deleteUser: (id: string) => Promise<{ success: boolean; error?: string }>;
   refreshUsers: () => Promise<void>;
+  
+  addRole: (payload: { roleName: string; permissions?: { module: string; actions: string[] }[] }) => Promise<{ success: boolean; error?: string }>;
+  updateRole: (id: string, payload: { roleName?: string; permissions?: { module: string; actions: string[] }[] }) => Promise<{ success: boolean; error?: string }>;
+  deleteRole: (id: string) => Promise<{ success: boolean; error?: string }>;
+  refreshRoles: () => Promise<void>;
+  refreshModules: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -72,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const [users, setUsers] = useState<ApiUser[]>([]);
   const [roles, setRoles] = useState<ApiRole[]>([]);
+  const [modules, setModules] = useState<ApiModule[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Fetch users and roles when logged in
@@ -93,12 +103,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const refreshModules = useCallback(async () => {
+    try {
+      const res = await modulesService.getModules();
+      setModules(res.data);
+    } catch (err) {
+      console.error('Failed to fetch modules:', err);
+    }
+  }, []);
+
   useEffect(() => {
     if (user) {
       refreshUsers();
       refreshRoles();
+      refreshModules();
     }
-  }, [user, refreshUsers, refreshRoles]);
+  }, [user, refreshUsers, refreshRoles, refreshModules]);
 
   const login = useCallback(async (loginField: string, password: string) => {
     try {
@@ -130,6 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setUsers([]);
     setRoles([]);
+    setModules([]);
   }, []);
 
   const addUser = useCallback(
@@ -171,9 +192,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [refreshUsers]
   );
 
+  const addRole = useCallback(
+    async (payload: { roleName: string; permissions?: { module: string; actions: string[] }[] }) => {
+      try {
+        await rolesService.createRole(payload);
+        await refreshRoles();
+        return { success: true };
+      } catch (err: any) {
+        return { success: false, error: err.message || 'Failed to create role' };
+      }
+    },
+    [refreshRoles]
+  );
+
+  const updateRole = useCallback(
+    async (id: string, payload: { roleName?: string; permissions?: { module: string; actions: string[] }[] }) => {
+      try {
+        await rolesService.updateRole(id, payload);
+        await refreshRoles();
+        return { success: true };
+      } catch (err: any) {
+        return { success: false, error: err.message || 'Failed to update role' };
+      }
+    },
+    [refreshRoles]
+  );
+
+  const deleteRole = useCallback(
+    async (id: string) => {
+      try {
+        await rolesService.deleteRole(id);
+        await refreshRoles();
+        return { success: true };
+      } catch (err: any) {
+        return { success: false, error: err.message || 'Failed to delete role' };
+      }
+    },
+    [refreshRoles]
+  );
+
   return (
     <AuthContext.Provider
-      value={{ user, users, roles, loading, login, logout, addUser, updateUser, deleteUser, refreshUsers }}
+      value={{ 
+        user, users, roles, modules, loading, 
+        login, logout, 
+        addUser, updateUser, deleteUser, refreshUsers,
+        addRole, updateRole, deleteRole, refreshRoles,
+        refreshModules 
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -7,6 +7,8 @@ import swaggerSpec from './config/swagger';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
 import roleRoutes from './routes/roleRoutes';
+import moduleRoutes from './routes/moduleRoutes';
+import { seedModulesAndAdminPermissions } from './config/seedModules';
 
 // Load environment variables
 dotenv.config();
@@ -32,6 +34,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/roles', roleRoutes);
+app.use('/api/modules', moduleRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {
@@ -50,6 +53,7 @@ app.get('/', (_req, res) => {
 // Connect to MongoDB and start server
 const startServer = async () => {
   await connectDB();
+  await seedModulesAndAdminPermissions();
 
   app.listen(PORT, () => {
     console.log(`\n🚀 Server running on http://localhost:${PORT}`);
