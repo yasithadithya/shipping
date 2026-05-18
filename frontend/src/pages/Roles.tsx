@@ -36,15 +36,19 @@ export default function RolesPage() {
 
     const togglePermission = (moduleId: string, action: string) => {
         setFormData((prev) => {
-            const newPerms = [...prev.permissions];
-            const existing = newPerms.find(p => p.module === moduleId);
-            if (existing) {
-                if (existing.actions.includes(action)) {
-                    existing.actions = existing.actions.filter(a => a !== action);
-                } else {
-                    existing.actions.push(action);
+            let found = false;
+            const newPerms = prev.permissions.map(p => {
+                if (p.module === moduleId) {
+                    found = true;
+                    const newActions = p.actions.includes(action)
+                        ? p.actions.filter(a => a !== action)
+                        : [...p.actions, action];
+                    return { ...p, actions: newActions };
                 }
-            } else {
+                return p;
+            });
+
+            if (!found) {
                 newPerms.push({ module: moduleId, actions: [action] });
             }
             return { ...prev, permissions: newPerms };

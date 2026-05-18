@@ -40,6 +40,32 @@
   --transition: .2s cubic-bezier(.4, 0, .2, 1);
 }
 
+:root[data-theme='light'] {
+  --bg: #F8FAFC;
+  --bg-subtle: #F1F5F9;
+  --card: #FFFFFF;
+  --card-hover: #F8FAFC;
+  --surface: #F1F5F9;
+  --primary: #3B82F6;
+  --primary-hover: #2563EB;
+  --primary-glow: rgba(59, 130, 246, .15);
+  --accent: #8B5CF6;
+  --red: #EF4444;
+  --red-subtle: rgba(239, 68, 68, .12);
+  --orange: #F59E0B;
+  --orange-subtle: rgba(245, 158, 11, .1);
+  --green: #10B981;
+  --green-subtle: rgba(16, 185, 129, .1);
+  --label: #0F172A;
+  --secondary: #475569;
+  --muted: #64748B;
+  --separator: rgba(15, 23, 42, .12);
+  --fill: #E2E8F0;
+  --border: rgba(15, 23, 42, .08);
+  --shadow: 0 1px 3px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .03);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, .08);
+}
+
 html,
 body {
   height: 100%;

@@ -134,6 +134,26 @@
     color: var(--red);
 }
 
+.themeBtn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s, color .2s;
+    flex-shrink: 0;
+}
+
+.themeBtn:hover {
+    background: rgba(148,163,184,.1);
+    color: var(--label);
+}
+
 .sidebarAvatar {
     width: 34px;
     height: 34px;

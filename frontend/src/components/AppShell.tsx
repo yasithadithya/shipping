@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import s from './AppShell.module.css';
@@ -59,6 +60,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         : (user?.role as unknown as string) || 'User';
     const displayInitials = user?.initials || 'U';
 
+    const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+
+    useEffect(() => {
+        if (theme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        localStorage.setItem('theme', theme);
+    }, [theme]);
+
+    const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+
     const hasAccess = (moduleName: string) => {
         if (!user || !user.role || typeof user.role !== 'object') return false;
         if (user.role.roleName.toLowerCase() === 'admin') return true;
@@ -94,31 +108,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     href: `/${modNameLower}`,
                     icon: iconMap[modNameLower] || defaultIcon,
                 });
-
-                // Add Sub-modules
-                const subModules = modules.filter(m => {
-                    const parentId = m.parentId && typeof m.parentId === 'object' ? (m.parentId as any)._id : m.parentId;
-                    return parentId === mod._id;
-                });
-
-                for (const sub of subModules) {
-                    if (hasAccess(sub.name)) {
-                        dynamicTabs.push({
-                            label: sub.name,
-                            href: `/${modNameLower}/${sub.name.toLowerCase().replace(/\s+/g, '-')}`,
-                            icon: <span style={{ marginLeft: '12px', fontSize: '10px' }}>↳</span>,
-                        });
-                    }
-                }
-
-                // Append static Admin routes if this is Admin module
-                if (mod.name.toLowerCase() === 'admin' && user?.role && (user.role as any).roleName?.toLowerCase() === 'admin') {
-                    dynamicTabs.push(
-                        { label: 'User Management', href: '/users', icon: <span style={{ marginLeft: '12px', fontSize: '10px' }}>↳</span> },
-                        { label: 'Role Management', href: '/roles', icon: <span style={{ marginLeft: '12px', fontSize: '10px' }}>↳</span> },
-                        { label: 'Module Management', href: '/modules', icon: <span style={{ marginLeft: '12px', fontSize: '10px' }}>↳</span> }
-                    );
-                }
             }
         }
 
@@ -158,6 +147,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                             <div className={s.sidebarUserName}>{displayName}</div>
                             <div className={s.sidebarUserRole}>{displayRole}</div>
                         </div>
+                        <button className={s.themeBtn} onClick={toggleTheme} title="Toggle theme">
+                            {theme === 'dark' ? (
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="12" cy="12" r="5"></circle>
+                                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                </svg>
+                            ) : (
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                </svg>
+                            )}
+                        </button>
                         <button className={s.logoutBtn} onClick={logout} title="Sign out">
                             <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                                 <path d="M6 15H4a1 1 0 01-1-1V4a1 1 0 011-1h2M12 12l3-3-3-3M7 9h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
