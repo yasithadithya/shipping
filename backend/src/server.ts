@@ -24,7 +24,7 @@ app.use(express.urlencoded({ extended: true }));
 // Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'Shipping API Documentation',
+  customSiteTitle: 'UQMS API Documentation',
   swaggerOptions: {
     persistAuthorization: true,
   },
@@ -40,7 +40,7 @@ app.use('/api/modules', moduleRoutes);
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     success: true,
-    message: 'Shipping API is running',
+    message: 'UQMS API is running',
     timestamp: new Date().toISOString(),
   });
 });

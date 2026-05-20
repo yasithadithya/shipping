@@ -123,8 +123,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {/* ===== SIDEBAR (visible on desktop) ===== */}
             <aside className={s.sidebar}>
                 <div className={s.sidebarBrand}>
-                    <div className={s.sidebarTitle}>Shipping</div>
-                    <div className={s.sidebarSub}>Shipping Management System</div>
+                    <div className={s.sidebarTitle}>UQMS</div>
+                    <div className={s.sidebarSub}>UQMS Management System</div>
                 </div>
 
                 <nav className={s.sidebarNav}>
@@ -180,7 +180,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 {/* Top Header */}
                 <header className={s.header}>
                     <div className={s.headerTitle}>{currentTitle}</div>
-                    <div className={s.headerSub}>Shipping Management System</div>
+                    <div className={s.headerSub}>UQMS Management System</div>
                 </header>
 
                 {/* Page Content */}

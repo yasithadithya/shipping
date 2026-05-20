@@ -34,8 +34,8 @@ export default function LoginPage() {
                     </svg>
                 </div>
 
-                <h1 className={s.title}>Shipping</h1>
-                <p className={s.subtitle}>Shipping Management System</p>
+                <h1 className={s.title}>UQMS</h1>
+                <p className={s.subtitle}>UQMS Management System</p>
 
                 {error && <div className={s.error}>{error}</div>}
 

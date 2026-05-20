@@ -4,9 +4,9 @@ const options: swaggerJsdoc.Options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'Shipping API',
+      title: 'UQMS API',
       version: '1.0.0',
-      description: 'Shipping backend REST API with authentication and user management',
+      description: 'UQMS backend REST API with authentication and user management',
       contact: {
         name: 'API Support',
       },

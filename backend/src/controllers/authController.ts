@@ -43,7 +43,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     const secret = process.env.JWT_SECRET || 'fallback_secret';
 
     const signOptions: SignOptions = {
-      expiresIn: 604800, // 7 days in seconds
+      expiresIn: '12h',
     };
 
     const token = jwt.sign(
