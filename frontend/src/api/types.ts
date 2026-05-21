@@ -36,3 +36,60 @@ export interface ApiUser {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export interface ApiVesselType {
+  _id: string;
+  group: string;
+  name: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ApiSurveyType {
+  _id: string;
+  code: string;
+  name: string;
+  description?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ApiAreaOfOperation {
+  _id: string;
+  AreaCategory: string;
+  description: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ApiRequestDocument {
+  _id: string;
+  name: string;
+  key: string;
+  url?: string;
+  contentType?: string;
+  size?: number;
+  uploadedAt?: string;
+}
+
+export interface ApiRequest {
+  _id: string;
+  requestNumber: string;
+  uqmsNumber?: string;
+  imoNumber?: string;
+  vesselName: string;
+  companyName: string;
+  contactPersonName: string;
+  contactPersonNumber: string;
+  registerdAddress?: string;
+  invoicingAddress: string;
+  companyEmail: string;
+  sector: 'marine' | 'industrial';
+  vesselType: ApiVesselType | string;
+  areaOfOperation: ApiAreaOfOperation | string;
+  surveyTypes: Array<ApiSurveyType | string>;
+  documents?: ApiRequestDocument[];
+  status: 'active' | 'print' | 'reject';
+  createdAt?: string;
+  updatedAt?: string;
+}

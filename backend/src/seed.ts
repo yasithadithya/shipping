@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import bcrypt from 'bcrypt';
 import Role from './models/Role';
 import User from './models/User';
+import DocumentNumber from './models/DocumentNumber';
 
 dotenv.config();
 
@@ -38,6 +39,20 @@ const seedData = async () => {
       role: adminRole!._id,
     });
     console.log(`✅ Created admin user: ${adminUser.email} (password: admin123)`);
+
+    await DocumentNumber.findOneAndUpdate(
+      { name: 'request' },
+      {
+        $setOnInsert: {
+          name: 'request',
+          prefix: 'RQ',
+          digits: 4,
+          lastNumber: -1,
+        },
+      },
+      { upsert: true, new: true }
+    );
+    console.log('Created document number config: request (RQ####)');
 
     console.log('\n🎉 Seed completed successfully!\n');
     process.exit(0);

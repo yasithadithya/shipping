@@ -1,5 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import NewRequestPage from './NewRequest';
+import CreateRequestPage from './CreateRequest';
+import RequestDetailsPage from './RequestDetails';
 
 export default function GenericModulePage() {
     const { module, submodule } = useParams();
@@ -9,6 +12,21 @@ export default function GenericModulePage() {
         if (!name) return '';
         return name.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
     };
+
+    const normalizedModule = module?.toLowerCase() || '';
+    const normalizedSubmodule = submodule?.toLowerCase() || '';
+    if (normalizedModule === 'new-request' && normalizedSubmodule === 'create') {
+        return <CreateRequestPage />;
+    }
+
+    // If submodule exists and is not 'create', treat it as a request id and show details
+    if (normalizedModule === 'new-request' && normalizedSubmodule && normalizedSubmodule !== 'create') {
+        return <RequestDetailsPage />;
+    }
+
+    if (normalizedModule === 'new-request' || normalizedSubmodule === 'new-request') {
+        return <NewRequestPage />;
+    }
 
     const displayTitle = submodule ? `${formatName(module)} / ${formatName(submodule)}` : formatName(module);
 

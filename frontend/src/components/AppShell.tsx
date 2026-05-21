@@ -43,6 +43,14 @@ const iconMap: Record<string, React.ReactNode> = {
         <svg viewBox="0 0 26 26" fill="none">
             <path d="M12 4v18M8 8h6a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8h8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
+    ),
+    'new-request': (
+        <svg viewBox="0 0 26 26" fill="none">
+            <rect x="4" y="4" width="18" height="20" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M8 10h10M8 14h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="18.5" cy="18.5" r="4" fill="currentColor" opacity=".18" />
+            <path d="M18.5 16.8v3.4M16.8 18.5h3.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
     )
 };
 

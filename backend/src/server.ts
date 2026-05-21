@@ -8,7 +8,11 @@ import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
 import roleRoutes from './routes/roleRoutes';
 import moduleRoutes from './routes/moduleRoutes';
+import uploadRoutes from './routes/uploadRoutes';
+import operationsRoutes from './routes/operationsRoutes';
+import requestRoutes from './routes/requestRoutes';
 import { seedModulesAndAdminPermissions } from './config/seedModules';
+import { formatDate } from './utils/date';
 
 // Load environment variables
 dotenv.config();
@@ -35,13 +39,16 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/roles', roleRoutes);
 app.use('/api/modules', moduleRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/api/operations', operationsRoutes);
+app.use('/api/requests', requestRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     success: true,
     message: 'UQMS API is running',
-    timestamp: new Date().toISOString(),
+    timestamp: formatDate(),
   });
 });
 

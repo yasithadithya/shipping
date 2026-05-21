@@ -27,6 +27,189 @@ const options: swaggerJsdoc.Options = {
         },
       },
       schemas: {
+        VesselType: {
+          type: 'object',
+          required: ['group', 'name'],
+          properties: {
+            _id: {
+              type: 'string',
+              description: 'Auto-generated MongoDB ID',
+            },
+            group: {
+              type: 'string',
+              description: 'Vessel type group',
+              example: 'Cargo',
+            },
+            name: {
+              type: 'string',
+              description: 'Vessel type name',
+              example: 'Bulk Carrier',
+            },
+            createdAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+          },
+        },
+        SurveyType: {
+          type: 'object',
+          required: ['code', 'name'],
+          properties: {
+            _id: {
+              type: 'string',
+              description: 'Auto-generated MongoDB ID',
+            },
+            code: {
+              type: 'string',
+              description: 'Survey type code',
+              example: 'ST01',
+            },
+            name: {
+              type: 'string',
+              description: 'Survey type name',
+              example: 'Initial Survey',
+            },
+            description: {
+              type: 'string',
+              description: 'Optional description',
+            },
+            createdAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+          },
+        },
+        AreaOfOperation: {
+          type: 'object',
+          required: ['AreaCategory', 'description'],
+          properties: {
+            _id: {
+              type: 'string',
+              description: 'Auto-generated MongoDB ID',
+            },
+            AreaCategory: {
+              type: 'string',
+              description: 'Area of operation category',
+              example: 'Coastal',
+            },
+            description: {
+              type: 'string',
+              description: 'Area description',
+              example: 'Within 20 nautical miles from shore',
+            },
+            createdAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+          },
+        },
+        Request: {
+          type: 'object',
+          required: [
+            'requestNumber',
+            'imoNumber',
+            'companyName',
+            'contactPersonName',
+            'contactPersonNumber',
+            'sector',
+            'vesselType',
+            'areaOfOperation',
+            'surveyTypes',
+            'status',
+          ],
+          properties: {
+            _id: {
+              type: 'string',
+              description: 'Auto-generated MongoDB ID',
+            },
+            requestNumber: {
+              type: 'string',
+              description: 'Generated request number',
+              example: 'RQ0001',
+            },
+            uqmsNumber: {
+              type: 'string',
+              description: 'Optional UQMS number',
+            },
+            imoNumber: {
+              type: 'string',
+              description: 'IMO number',
+            },
+            companyName: {
+              type: 'string',
+              description: 'Company name',
+            },
+            contactPersonName: {
+              type: 'string',
+              description: 'Contact person name',
+            },
+            contactPersonNumber: {
+              type: 'string',
+              description: 'Contact person number',
+            },
+            sector: {
+              type: 'string',
+              enum: ['marine', 'industrial'],
+              description: 'Sector',
+            },
+            vesselType: {
+              type: 'string',
+              description: 'Vessel type ID',
+            },
+            areaOfOperation: {
+              type: 'string',
+              description: 'Area of operation ID',
+            },
+            surveyTypes: {
+              type: 'array',
+              items: {
+                type: 'string',
+              },
+              description: 'Survey type IDs',
+            },
+            documents: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  _id: { type: 'string' },
+                  name: { type: 'string' },
+                  key: { type: 'string' },
+                  url: { type: 'string' },
+                  contentType: { type: 'string' },
+                  size: { type: 'number' },
+                  uploadedAt: { type: 'string', format: 'date-time' },
+                },
+              },
+            },
+            status: {
+              type: 'string',
+              description: 'Request status',
+              enum: ['active', 'print', 'reject'],
+              example: 'active',
+            },
+            createdAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+          },
+        },
         Role: {
           type: 'object',
           required: ['roleName'],
