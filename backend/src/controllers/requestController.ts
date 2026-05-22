@@ -260,6 +260,8 @@ export const createRequest = async (req: Request, res: Response): Promise<void> 
       areaOfOperation,
       surveyTypes: uniqueSurveyTypeIds,
       status: normalizedStatus,
+      createdBy: (req as any).user?.id,
+      updatedBy: (req as any).user?.id,
     });
 
     await newRequest.save();
@@ -267,7 +269,9 @@ export const createRequest = async (req: Request, res: Response): Promise<void> 
     const populatedRequest = await RequestModel.findById(newRequest._id)
       .populate('vesselType')
       .populate('areaOfOperation')
-      .populate('surveyTypes');
+      .populate('surveyTypes')
+      .populate('createdBy', 'username email')
+      .populate('updatedBy', 'username email');
 
     res.status(201).json({
       success: true,
@@ -289,6 +293,8 @@ export const getAllRequests = async (_req: Request, res: Response): Promise<void
       .populate('vesselType')
       .populate('areaOfOperation')
       .populate('surveyTypes')
+      .populate('createdBy', 'username email')
+      .populate('updatedBy', 'username email')
       .sort({ createdAt: -1 });
 
     res.status(200).json({ success: true, count: requests.length, data: requests });
@@ -307,7 +313,9 @@ export const getRequestById = async (req: Request, res: Response): Promise<void>
     const request = await RequestModel.findById(req.params.id)
       .populate('vesselType')
       .populate('areaOfOperation')
-      .populate('surveyTypes');
+      .populate('surveyTypes')
+      .populate('createdBy', 'username email')
+      .populate('updatedBy', 'username email');
 
     if (!request) {
       res.status(404).json({ success: false, message: 'Request not found.' });
@@ -502,13 +510,19 @@ export const updateRequest = async (req: Request, res: Response): Promise<void> 
     if (normalizedStatus !== undefined) {
       request.status = normalizedStatus;
     }
+    
+    if ((req as any).user?.id) {
+      request.updatedBy = (req as any).user.id;
+    }
 
     await request.save();
 
     const populatedRequest = await RequestModel.findById(request._id)
       .populate('vesselType')
       .populate('areaOfOperation')
-      .populate('surveyTypes');
+      .populate('surveyTypes')
+      .populate('createdBy', 'username email')
+      .populate('updatedBy', 'username email');
 
     res.status(200).json({
       success: true,
@@ -587,13 +601,18 @@ export const addRequestDocuments = async (req: Request, res: Response): Promise<
       });
     }
 
+    if ((req as any).user?.id) {
+      request.updatedBy = (req as any).user.id;
+    }
     request.set('documents', [...request.documents, ...documentsToAdd]);
     await request.save();
 
     const populatedRequest = await RequestModel.findById(request._id)
       .populate('vesselType')
       .populate('areaOfOperation')
-      .populate('surveyTypes');
+      .populate('surveyTypes')
+      .populate('createdBy', 'username email')
+      .populate('updatedBy', 'username email');
 
     res.status(201).json({
       success: true,
@@ -678,12 +697,18 @@ export const updateRequestDocument = async (req: Request, res: Response): Promis
       document.name = updatedName;
     }
 
+    if ((req as any).user?.id) {
+      request.updatedBy = (req as any).user.id;
+    }
+
     await request.save();
 
     const populatedRequest = await RequestModel.findById(request._id)
       .populate('vesselType')
       .populate('areaOfOperation')
-      .populate('surveyTypes');
+      .populate('surveyTypes')
+      .populate('createdBy', 'username email')
+      .populate('updatedBy', 'username email');
 
     res.status(200).json({
       success: true,
@@ -727,13 +752,19 @@ export const deleteRequestDocument = async (req: Request, res: Response): Promis
       }
     }
 
+    if ((req as any).user?.id) {
+      request.updatedBy = (req as any).user.id;
+    }
+
     request.documents = request.documents.filter((item) => item._id?.toString() !== documentId);
     await request.save();
 
     const populatedRequest = await RequestModel.findById(request._id)
       .populate('vesselType')
       .populate('areaOfOperation')
-      .populate('surveyTypes');
+      .populate('surveyTypes')
+      .populate('createdBy', 'username email')
+      .populate('updatedBy', 'username email');
 
     res.status(200).json({
       success: true,
@@ -771,7 +802,7 @@ export const generateRequestSurveyPdf = async (req: Request, res: Response): Pro
       return;
     }
 
-    const request = await getPopulatedRequestForPdf(req.params.id);
+    const request = await getPopulatedRequestForPdf(req.params.id as string);
     if (!request) {
       res.status(404).json({ success: false, message: 'Request not found.' });
       return;
@@ -789,6 +820,9 @@ export const generateRequestSurveyPdf = async (req: Request, res: Response): Pro
 
     if (request.status === 'active') {
       request.status = 'print';
+      if ((req as any).user?.id) {
+        request.updatedBy = (req as any).user.id;
+      }
       await request.save();
     }
 

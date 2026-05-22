@@ -89,7 +89,98 @@ export interface ApiRequest {
   areaOfOperation: ApiAreaOfOperation | string;
   surveyTypes: Array<ApiSurveyType | string>;
   documents?: ApiRequestDocument[];
-  status: 'active' | 'print' | 'reject';
+  status: 'active' | 'print' | 'reject' | 'success';
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ApiVessel {
+  _id: string;
+  uqmsNumber?: string;
+  imoNumber?: string;
+  vesselName: string;
+  vesselType?: ApiVesselType | string;
+  areaOfOperation?: ApiAreaOfOperation | string;
+  description?: string;
+  callSign?: string;
+  flag?: string;
+  portOfRegistry?: string;
+  dateOfRegistry?: string;
+  classNotationHull?: string;
+  classNotationMachinery?: string;
+  grossTonnage?: number;
+  netTonnage?: number;
+  deadweight?: number;
+  lightship?: number;
+  overallLength?: number;
+  lbp?: number;
+  length?: number;
+  breadth?: number;
+  draught?: number;
+  ballastWtrCapacity?: number;
+  material?: string;
+  builder?: string;
+  placeOfBuilt?: string;
+  yardNo?: string;
+  dateOfBuild?: string;
+  keelDate?: string;
+  buildingContractDate?: string;
+  majorConversionDate?: string;
+  depth?: number;
+  freeboard?: number;
+  equipmentLtr?: string;
+  chainQualityType?: string;
+  mainEngineModel?: string;
+  noOfEngines?: number;
+  totalPower?: number;
+  stroke?: string;
+  engineBuilder?: string;
+  engineBuilt?: string;
+  propeller?: string;
+  speed?: number;
+  rpm?: number;
+  electricalInstallation?: string;
+  boilers?: string;
+  sisterShips?: Array<ApiVessel | string>;
+  registeredOwnerName?: string;
+  registeredOwnerAddress?: string;
+  invoicingName?: string;
+  invoicingAddress?: string;
+  managerName?: string;
+  managerAddress?: string;
+  companyId?: string;
+  status?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ApiScheduleIIDocument {
+  _id?: string;
+  name: string;
+  key: string;
+  url?: string;
+  contentType?: string;
+  size?: number;
+  uploadedAt?: string;
+}
+
+export interface ApiScheduleII {
+  _id: string;
+  firstEntry: string;
+  documents: ApiScheduleIIDocument[];
+  status: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ApiFirstEntry {
+  _id: string;
+  request: ApiRequest | string;
+  vessel: ApiVessel | string;
+  isQuoted: boolean;
+  quotationNumber?: string;
+  quotationComments?: string;
+  scheduleII?: ApiScheduleII | string;
   createdAt?: string;
   updatedAt?: string;
 }

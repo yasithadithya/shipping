@@ -3,6 +3,7 @@ import { useAuth } from '@/context/AuthContext';
 import NewRequestPage from './NewRequest';
 import CreateRequestPage from './CreateRequest';
 import RequestDetailsPage from './RequestDetails';
+import MarineModulePage from './MarineModulePage';
 
 export default function GenericModulePage() {
     const { module, submodule } = useParams();
@@ -15,6 +16,11 @@ export default function GenericModulePage() {
 
     const normalizedModule = module?.toLowerCase() || '';
     const normalizedSubmodule = submodule?.toLowerCase() || '';
+
+    if (normalizedModule === 'reporting' && normalizedSubmodule === 'marine') {
+        return <MarineModulePage />;
+    }
+
     if (normalizedModule === 'new-request' && normalizedSubmodule === 'create') {
         return <CreateRequestPage />;
     }

@@ -15,7 +15,7 @@ export type RequestPayload = {
   vesselType: string;
   areaOfOperation: string;
   surveyTypes: string[];
-  status?: 'active' | 'print' | 'reject';
+  status?: 'active' | 'print' | 'reject' | 'success';
 };
 
 const buildDocumentsFormData = (

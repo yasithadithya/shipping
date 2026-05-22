@@ -6,3 +6,5 @@ export * from './services/roles.service';
 export * from './services/modules.service';
 export * from './services/operations.service';
 export * from './services/requests.service';
+export * from './services/vessels.service';
+export * from './services/firstEntry.service';

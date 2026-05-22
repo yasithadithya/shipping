@@ -2,12 +2,15 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import AppShell from '@/components/AppShell';
 import LoginPage from '@/components/LoginPage';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import DashboardPage from '@/pages/Dashboard';
 import UsersPage from '@/pages/Users';
 import ModulesPage from '@/pages/Modules';
 import RolesPage from '@/pages/Roles';
 import GenericModulePage from '@/pages/GenericModulePage';
+import CreateFirstEntry from '@/pages/CreateFirstEntry';
 
 function AdminGate({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -43,11 +46,17 @@ function App() {
             <Route path="/users" element={<UsersPage />} />
             <Route path="/modules" element={<AdminGate><ModulesPage /></AdminGate>} />
             <Route path="/roles" element={<AdminGate><RolesPage /></AdminGate>} />
+            
+            {/* Marine Submodule Custom Routes */}
+            <Route path="/reporting/marine/first-entry/create" element={<CreateFirstEntry />} />
+            <Route path="/reporting/marine/first-entry/edit/:id" element={<CreateFirstEntry />} />
+
             {/* Catch-all dynamic route for DB modules */}
             <Route path="/:module" element={<GenericModulePage />} />
             <Route path="/:module/:submodule" element={<GenericModulePage />} />
           </Routes>
         </AuthGate>
+        <ToastContainer position="top-right" autoClose={4000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover theme="colored" style={{ fontSize: '13px' }} />
       </AuthProvider>
     </BrowserRouter>
   );

@@ -11,6 +11,8 @@ import moduleRoutes from './routes/moduleRoutes';
 import uploadRoutes from './routes/uploadRoutes';
 import operationsRoutes from './routes/operationsRoutes';
 import requestRoutes from './routes/requestRoutes';
+import vesselRoutes from './routes/vesselRoutes';
+import firstEntryRoutes from './routes/firstEntryRoutes';
 import { seedModulesAndAdminPermissions } from './config/seedModules';
 import { formatDate } from './utils/date';
 
@@ -42,6 +44,8 @@ app.use('/api/modules', moduleRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/operations', operationsRoutes);
 app.use('/api/requests', requestRoutes);
+app.use('/api/vessels', vesselRoutes);
+app.use('/api/first-entries', firstEntryRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {

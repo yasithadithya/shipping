@@ -17,6 +17,8 @@ export interface IRequest extends Document {
   surveyTypes: mongoose.Types.ObjectId[];
   documents: IRequestDocument[];
   status: 'active' | 'print' | 'reject';
+  createdBy: mongoose.Types.ObjectId;
+  updatedBy: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -79,9 +81,9 @@ const requestSchema: Schema = new Schema(
       trim: true,
     },
     vesselName: {
-        type: String,
-        trim: true,
-        required: [true, 'Vessel name is required'],
+      type: String,
+      trim: true,
+      required: [true, 'Vessel name is required'],
     },
     companyName: {
       type: String,
@@ -103,14 +105,14 @@ const requestSchema: Schema = new Schema(
       trim: true,
     },
     invoicingAddress: {
-        type: String,
-        trim: true,
-        required: [true, 'Invoicing address is required'],
+      type: String,
+      trim: true,
+      required: [true, 'Invoicing address is required'],
     },
     companyEmail: {
-        type: String,
-        trim: true,
-        required: [true, 'Company email is required'],
+      type: String,
+      trim: true,
+      required: [true, 'Company email is required'],
     },
     sector: {
       type: String,
@@ -142,9 +144,17 @@ const requestSchema: Schema = new Schema(
     status: {
       type: String,
       required: [true, 'Status is required'],
-      enum: ['active', 'print', 'reject'],
+      enum: ['active', 'print', 'reject', 'success'],
       default: 'active',
       trim: true,
+    },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    updatedBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
     },
   },
   {

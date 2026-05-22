@@ -126,12 +126,14 @@ export default function NewRequestPage() {
   const requestStatusLabel = (status: ApiRequest['status']) => {
     if (status === 'print') return 'Print';
     if (status === 'reject') return 'Reject';
+    if (status === 'success') return 'Success';
     return 'Active';
   };
 
   const requestStatusClass = (status: ApiRequest['status']) => {
     if (status === 'print') return `${s.statusBadge} ${s.statusPrint}`;
     if (status === 'reject') return `${s.statusBadge} ${s.statusReject}`;
+    if (status === 'success') return `${s.statusBadge} ${s.statusSuccess}`;
     return `${s.statusBadge} ${s.statusActive}`;
   };
 
@@ -442,7 +444,7 @@ export default function NewRequestPage() {
           <div className={s.modal} onClick={(e) => e.stopPropagation()}>
             <div className={s.modalHeader}>
               <h3 className={s.modalTitle}>{editingRequest ? 'Edit Request' : 'Create New Request'}</h3>
-                <button className={s.closeBtn} onClick={() => setShowModal(false)}>X</button>
+              <button className={s.closeBtn} onClick={() => setShowModal(false)}>X</button>
             </div>
             <div className={s.modalBody}>
               {formError && (
