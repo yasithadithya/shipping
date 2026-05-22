@@ -194,7 +194,7 @@ export const createRequestSurveyPdfBuffer = async (request: RequestLike): Promis
     const col2 = 180;
     const col3 = 90;
     const col4 = pageWidth - col1 - col2 - col3;
-
+//
     let y = doc.y;
 
     y = drawTableRow(doc, innerLeft, y, [col1, col2, col3, col4],
