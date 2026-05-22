@@ -107,6 +107,7 @@ export default function RequestDetailsPage() {
   const [areaOps, setAreaOps] = useState<ApiAreaOfOperation[]>([]);
   const [surveyTypes, setSurveyTypes] = useState<ApiSurveyType[]>([]);
   const [saving, setSaving] = useState(false);
+  const [printingPdf, setPrintingPdf] = useState(false);
 
   const loadRequest = async () => {
     if (!id) return;
@@ -153,7 +154,7 @@ export default function RequestDetailsPage() {
   );
 
   const handleEdit = () => {
-    if (!request) return;
+    if (!request || request.status === 'print') return;
     setForm(requestToForm(request));
     setEditing(true);
   };
@@ -195,6 +196,72 @@ export default function RequestDetailsPage() {
     setForm(requestToForm(updated.data));
   };
 
+  const handleSurveyPdfAction = async () => {
+    if (!request || printingPdf) return;
+
+    setPrintingPdf(true);
+    const previewWindow = window.open('', '_blank');
+
+    try {
+      const pdfUrl =
+        request.status === 'print'
+          ? await requestsService.getRequestSurveyPdf(request._id)
+          : await requestsService.printRequestSurveyPdf(request._id);
+
+      const shouldPrint = request.status !== 'print';
+
+      if (previewWindow) {
+        previewWindow.document.open();
+        previewWindow.document.write(`
+          <!doctype html>
+          <html>
+            <head>
+              <title>Print ${request.requestNumber}</title>
+              <style>
+                html, body {
+                  margin: 0;
+                  width: 100%;
+                  height: 100%;
+                  background: #f3f4f6;
+                }
+                .viewer {
+                  width: 100vw;
+                  height: 100vh;
+                  border: 0;
+                  display: block;
+                }
+              </style>
+            </head>
+            <body>
+              <iframe class="viewer" src="${pdfUrl}"></iframe>
+              <script>
+                const frame = document.querySelector('iframe');
+                frame.addEventListener('load', () => {
+                  window.focus();
+                  ${shouldPrint ? 'window.print();' : ''}
+                });
+              </script>
+            </body>
+          </html>
+        `);
+        previewWindow.document.close();
+        previewWindow.focus();
+      } else {
+        const fallbackWindow = window.open(pdfUrl, '_blank');
+        fallbackWindow?.focus();
+      }
+
+      window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60_000);
+    } catch (err: any) {
+      if (previewWindow) {
+        previewWindow.close();
+      }
+      alert(err.message || 'Failed to print request PDF.');
+    } finally {
+      setPrintingPdf(false);
+    }
+  };
+
   if (!id) {
     return <div className={s.emptyState}>Request id missing.</div>;
   }
@@ -218,8 +285,13 @@ export default function RequestDetailsPage() {
           <button className="btn-secondary" type="button" onClick={() => navigate(-1)}>
             Back
           </button>
+          {request && (
+            <button className="btn-secondary" type="button" onClick={handleSurveyPdfAction} disabled={printingPdf}>
+              {printingPdf ? 'Preparing PDF...' : request.status === 'print' ? 'View Pdf' : 'Print PDF'}
+            </button>
+          )}
           {request && !editing && (
-            <button className="btn-primary" type="button" onClick={handleEdit}>
+            <button className="btn-primary" type="button" onClick={handleEdit} disabled={request.status === 'print'}>
               Edit
             </button>
           )}

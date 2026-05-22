@@ -1,13 +1,18 @@
 import { Request, Response } from 'express';
 import crypto from 'crypto';
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import mongoose from 'mongoose';
 import path from 'path';
 import RequestModel from '../models/Request';
+import RequestDocumentModel from '../models/RequestDocument';
 import VesselType from '../models/VesselType';
 import AreaOfOperation from '../models/AreaOfOperation';
 import SurveyType from '../models/SurveyType';
+import { getR2Client } from '../config/r2';
 import { getNextDocumentNumber } from '../services/documentNumberService';
 import { deleteFromR2, uploadToR2 } from '../services/r2Storage';
+import { createRequestSurveyPdfBuffer } from '../services/requestPdfService';
 import { getIstDateParts } from '../utils/date';
 
 const isNonEmptyString = (value: unknown): value is string =>
@@ -83,6 +88,39 @@ const parseDocumentNames = (value: unknown): string[] | undefined => {
 const getFallbackDocumentName = (filename: string): string => {
   const parsed = path.parse(filename).name;
   return parsed || 'document';
+};
+
+const buildSurveyPdfFilename = (requestNumber: string, vesselName: string): string => {
+  const safeRequest = sanitizeSegment(requestNumber) || 'request';
+  const safeVessel = sanitizeSegment(vesselName) || 'vessel';
+  return `${safeRequest}-${safeVessel}-survey-request.pdf`;
+};
+
+const buildSurveyPdfKey = (requestNumber: string, vesselName: string): string => {
+  const safeRequest = sanitizeSegment(requestNumber) || 'request';
+  const safeVessel = sanitizeSegment(vesselName) || 'vessel';
+  const { year, month, day } = getIstDateParts();
+  const fileId = crypto.randomUUID();
+
+  return `request-documents/${safeRequest}/${safeVessel}/${year}/${month}/${day}/${fileId}.pdf`;
+};
+
+const getPopulatedRequestForPdf = async (requestId: string) =>
+  RequestModel.findById(requestId)
+    .populate('vesselType')
+    .populate('areaOfOperation')
+    .populate('surveyTypes');
+
+const getRequestSurveyPdfUrl = async (document: { url?: string; bucket: string; key: string }): Promise<string> => {
+  const client = getR2Client();
+  return getSignedUrl(
+    client,
+    new GetObjectCommand({
+      Bucket: document.bucket,
+      Key: document.key,
+    }),
+    { expiresIn: 60 * 15 }
+  );
 };
 
 export const createRequest = async (req: Request, res: Response): Promise<void> => {
@@ -723,5 +761,121 @@ export const deleteRequest = async (req: Request, res: Response): Promise<void> 
     res.status(200).json({ success: true, message: 'Request deleted successfully.' });
   } catch (error: any) {
     res.status(500).json({ success: false, message: 'Error deleting request.', error: error.message });
+  }
+};
+
+export const generateRequestSurveyPdf = async (req: Request, res: Response): Promise<void> => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      res.status(400).json({ success: false, message: 'Invalid request ID format.' });
+      return;
+    }
+
+    const request = await getPopulatedRequestForPdf(req.params.id);
+    if (!request) {
+      res.status(404).json({ success: false, message: 'Request not found.' });
+      return;
+    }
+
+    const pdfBuffer = await createRequestSurveyPdfBuffer(request.toObject());
+    const filename = buildSurveyPdfFilename(request.requestNumber, request.vesselName);
+    const key = buildSurveyPdfKey(request.requestNumber, request.vesselName);
+    const uploadResult = await uploadToR2({
+      key,
+      body: pdfBuffer,
+      contentType: 'application/pdf',
+      contentLength: pdfBuffer.length,
+    });
+
+    if (request.status === 'active') {
+      request.status = 'print';
+      await request.save();
+    }
+
+    const existingDocument = await RequestDocumentModel.findOne({ requestId: request._id });
+    if (existingDocument?.key && existingDocument.key !== uploadResult.key) {
+      try {
+        await deleteFromR2(existingDocument.key);
+      } catch (error) {
+      }
+    }
+
+    const storedDocument = await RequestDocumentModel.findOneAndUpdate(
+      { requestId: request._id },
+      {
+        requestId: request._id,
+        requestNumber: request.requestNumber,
+        vesselName: request.vesselName,
+        key: uploadResult.key,
+        url: uploadResult.url,
+        bucket: uploadResult.bucket,
+        mimeType: 'application/pdf',
+        filename,
+        size: pdfBuffer.length,
+        etag: uploadResult.etag,
+        generatedAt: new Date(),
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+
+    const url = await getRequestSurveyPdfUrl({
+      bucket: uploadResult.bucket,
+      key: uploadResult.key,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Request survey PDF generated successfully.',
+      data: {
+        _id: storedDocument?._id,
+        requestId: storedDocument?.requestId,
+        requestNumber: storedDocument?.requestNumber,
+        vesselName: storedDocument?.vesselName,
+        key: storedDocument?.key,
+        bucket: storedDocument?.bucket,
+        filename: storedDocument?.filename,
+        mimeType: storedDocument?.mimeType,
+        size: storedDocument?.size,
+        etag: storedDocument?.etag,
+        generatedAt: storedDocument?.generatedAt,
+        url,
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: 'Error generating request survey PDF.', error: error.message });
+  }
+};
+
+export const getRequestSurveyPdf = async (req: Request, res: Response): Promise<void> => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      res.status(400).json({ success: false, message: 'Invalid request ID format.' });
+      return;
+    }
+
+    const request = await RequestModel.findById(req.params.id);
+    if (!request) {
+      res.status(404).json({ success: false, message: 'Request not found.' });
+      return;
+    }
+
+    const storedDocument = await RequestDocumentModel.findOne({ requestId: request._id });
+    if (!storedDocument) {
+      res.status(404).json({ success: false, message: 'Request survey PDF not found. Generate it first.' });
+      return;
+    }
+
+    const url = await getRequestSurveyPdfUrl(storedDocument.toObject());
+    res.status(200).json({
+      success: true,
+      data: {
+        url,
+        filename: storedDocument.filename,
+        requestNumber: storedDocument.requestNumber,
+        vesselName: storedDocument.vesselName,
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: 'Error fetching request survey PDF.', error: error.message });
   }
 };

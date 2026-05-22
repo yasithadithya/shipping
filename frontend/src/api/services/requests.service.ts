@@ -83,4 +83,15 @@ export const requestsService = {
       method: 'DELETE',
     });
   },
+  getRequestSurveyPdf: async (id: string) => {
+    const response = await request<{ success: boolean; data: { url: string } }>(`/requests/${id}/survey-pdf`);
+    return response.data.url;
+  },
+  printRequestSurveyPdf: async (id: string) => {
+    const generated = await request<{ success: boolean; data: { url: string } }>(`/requests/${id}/survey-pdf`, {
+      method: 'POST',
+    });
+
+    return generated.data.url;
+  },
 };

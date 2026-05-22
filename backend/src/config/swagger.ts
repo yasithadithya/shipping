@@ -210,6 +210,52 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
+        RequestDocument: {
+          type: 'object',
+          required: ['requestId', 'requestNumber', 'vesselName', 'pdf', 'mimeType', 'filename'],
+          properties: {
+            _id: {
+              type: 'string',
+              description: 'Auto-generated MongoDB ID',
+            },
+            requestId: {
+              type: 'string',
+              description: 'Linked request ID',
+            },
+            requestNumber: {
+              type: 'string',
+              description: 'Request number',
+            },
+            vesselName: {
+              type: 'string',
+              description: 'Vessel name',
+            },
+            pdf: {
+              type: 'string',
+              format: 'binary',
+              description: 'Stored PDF content',
+            },
+            mimeType: {
+              type: 'string',
+              example: 'application/pdf',
+            },
+            filename: {
+              type: 'string',
+            },
+            generatedAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+            createdAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+          },
+        },
         Role: {
           type: 'object',
           required: ['roleName'],

@@ -11,6 +11,8 @@ import {
   addRequestDocuments,
   updateRequestDocument,
   deleteRequestDocument,
+  generateRequestSurveyPdf,
+  getRequestSurveyPdf,
 } from '../controllers/requestController';
 
 dotenv.config();
@@ -172,6 +174,61 @@ router.get('/', getAllRequests);
  *         description: Unauthorized
  */
 router.get('/:id', getRequestById);
+
+/**
+ * @swagger
+ * /api/requests/{id}/survey-pdf:
+ *   post:
+ *     summary: Generate and store a survey request PDF
+ *     tags: [Requests]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       201:
+ *         description: Request survey PDF generated successfully
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Request not found
+ */
+router.post('/:id/survey-pdf', generateRequestSurveyPdf);
+
+/**
+ * @swagger
+ * /api/requests/{id}/survey-pdf:
+ *   get:
+ *     summary: Get the stored survey request PDF
+ *     tags: [Requests]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: PDF file returned successfully
+ *         content:
+ *           application/pdf:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       404:
+ *         description: PDF not found
+ *       401:
+ *         description: Unauthorized
+ */
+router.get('/:id/survey-pdf', getRequestSurveyPdf);
 
 /**
  * @swagger
